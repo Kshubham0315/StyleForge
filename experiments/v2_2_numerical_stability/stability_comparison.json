@@ -271,5 +271,94 @@
         "g_overflow": false
       }
     ]
+  },
+  "D": {
+    "experiment": "D",
+    "precision": "fp32",
+    "use_scaler": false,
+    "total_steps": 36,
+    "completed_all_steps": true,
+    "elapsed_sec": 9.216,
+    "steps_per_sec": 3.91,
+    "peak_vram_mb": 1502.29,
+    "d_updates": 36,
+    "d_skipped_amp_overflow": 0,
+    "g_updates": 36,
+    "g_skipped_amp_overflow": 0,
+    "critic_nan_inf_grad_count": 0,
+    "gen_nan_inf_grad_count": 0,
+    "all_losses_finite": true,
+    "r1_activation_steps": [
+      16,
+      32
+    ],
+    "r1_effective_gammas": [
+      160.0,
+      160.0
+    ],
+    "r1_penalties": [
+      23.54546,
+      0.781943
+    ],
+    "final_g_loss": 20.167545,
+    "final_critic_loss": 109.633545,
+    "final_gen_grad_norm": 20.90045928955078,
+    "final_critic_grad_norm": 2383.076171875,
+    "scaler_initial_scale": null,
+    "scaler_final_scale": null,
+    "key_steps": [
+      {
+        "step": 1,
+        "critic_step": 1,
+        "g_loss": 0.8317734003067017,
+        "critic_loss": 1.3857026100158691,
+        "r1_penalty": 0.0,
+        "effective_r1_gamma": 0.0,
+        "gen_grad_norm": 0.15753035247325897,
+        "critic_grad_norm": 0.26523515582084656,
+        "scaler_scale_after_g": 1.0,
+        "d_overflow": false,
+        "g_overflow": false
+      },
+      {
+        "step": 16,
+        "critic_step": 16,
+        "g_loss": 0.2967870831489563,
+        "critic_loss": 55.29374122619629,
+        "r1_penalty": 23.545459747314453,
+        "effective_r1_gamma": 160.0,
+        "gen_grad_norm": 0.13798634707927704,
+        "critic_grad_norm": 891.8121948242188,
+        "scaler_scale_after_g": 1.0,
+        "d_overflow": false,
+        "g_overflow": false
+      },
+      {
+        "step": 32,
+        "critic_step": 32,
+        "g_loss": 0.05886909365653992,
+        "critic_loss": 5.6828306913375854,
+        "r1_penalty": 0.7819432020187378,
+        "effective_r1_gamma": 160.0,
+        "gen_grad_norm": 0.2266922891139984,
+        "critic_grad_norm": 133.97056579589844,
+        "scaler_scale_after_g": 1.0,
+        "d_overflow": false,
+        "g_overflow": false
+      },
+      {
+        "step": 36,
+        "critic_step": 36,
+        "g_loss": 20.167545318603516,
+        "critic_loss": 109.633544921875,
+        "r1_penalty": 0.0,
+        "effective_r1_gamma": 0.0,
+        "gen_grad_norm": 20.90045928955078,
+        "critic_grad_norm": 2383.076171875,
+        "scaler_scale_after_g": 1.0,
+        "d_overflow": false,
+        "g_overflow": false
+      }
+    ]
   }
 }
