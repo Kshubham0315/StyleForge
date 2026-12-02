@@ -7,7 +7,7 @@ Includes:
 - Wasserstein distance estimator and critic diagnostics
 """
 
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -95,16 +95,16 @@ class GANLoss(nn.Module):
         self,
         mode: str = "wgan_gp",
         penalty_weight: float = 10.0,
-        r1_gamma: float = 10.0,
+        r1_gamma: Optional[float] = None,
         lazy_r1: bool = False,
         lazy_interval: int = 16,
     ):
         super().__init__()
-        self.mode = mode.lower()
-        self.penalty_weight = penalty_weight
-        self.r1_gamma = r1_gamma
-        self.lazy_r1 = lazy_r1
-        self.lazy_interval = max(1, lazy_interval)
+        self.mode = mode.strip().lower()
+        self.penalty_weight = float(penalty_weight)
+        self.r1_gamma = float(r1_gamma) if r1_gamma is not None else self.penalty_weight
+        self.lazy_r1 = bool(lazy_r1)
+        self.lazy_interval = max(1, int(lazy_interval))
 
         valid_modes = ("wgan_gp", "r1", "logistic", "logistic_r1", "wgan_gp_r1")
         if self.mode not in valid_modes:
@@ -146,11 +146,11 @@ class GANLoss(nn.Module):
             base_loss = loss_real + loss_fake
 
             apply_r1 = True
-            effective_gamma = self.penalty_weight
+            effective_gamma = self.r1_gamma
             if self.lazy_r1:
                 apply_r1 = (step % self.lazy_interval == 0)
                 # Scale lazy R1 by interval to preserve gradient expectation: (gamma * k / 2)
-                effective_gamma = self.penalty_weight * self.lazy_interval
+                effective_gamma = self.r1_gamma * self.lazy_interval
 
             if apply_r1 and effective_gamma > 0.0 and self.mode in ("r1", "logistic_r1", "logistic"):
                 r1, grad_norm = compute_r1_penalty(
@@ -159,10 +159,12 @@ class GANLoss(nn.Module):
                 total_loss = base_loss + r1
                 stats["penalty"] = r1.item()
                 stats["grad_norm"] = grad_norm.item()
+                stats["effective_r1_gamma"] = effective_gamma
             else:
                 total_loss = base_loss
                 stats["penalty"] = 0.0
                 stats["grad_norm"] = 0.0
+                stats["effective_r1_gamma"] = 0.0
             stats["base_loss"] = base_loss.item()
 
         elif self.mode == "wgan_gp_r1":

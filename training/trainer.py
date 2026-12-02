@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import time
+import warnings
 from pathlib import Path
 from typing import Any, Dict, Optional
 import torch
@@ -34,6 +35,45 @@ def get_git_commit_hash() -> str:
         return out.decode("utf-8").strip()
     except Exception:
         return "unknown"
+
+
+def resolve_loss_mode(training_cfg: Dict[str, Any]) -> str:
+    """Resolves and validates the GAN loss mode from training configuration.
+
+    Supports canonical `loss_mode` and deprecated legacy `loss_type`,
+    rejects conflicting values, and never silently falls back to WGAN-GP.
+    """
+    raw_mode = training_cfg.get("loss_mode")
+    raw_type = training_cfg.get("loss_type")
+
+    has_mode = raw_mode is not None and str(raw_mode).strip() != ""
+    has_type = raw_type is not None and str(raw_type).strip() != ""
+
+    if has_mode and has_type:
+        norm_mode = str(raw_mode).strip().lower()
+        norm_type = str(raw_type).strip().lower()
+        if norm_mode != norm_type:
+            raise ValueError(
+                f"Conflicting loss configuration: loss_mode={raw_mode!r} != loss_type={raw_type!r}. "
+                "Specify only 'loss_mode'."
+            )
+        return norm_mode
+
+    if has_mode:
+        return str(raw_mode).strip().lower()
+
+    if has_type:
+        warnings.warn(
+            "Training config key 'loss_type' is deprecated; use 'loss_mode' instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return str(raw_type).strip().lower()
+
+    raise ValueError(
+        "Missing required training configuration key 'loss_mode'. "
+        "Explicitly specify one of ('wgan_gp', 'r1', 'logistic', 'logistic_r1', 'wgan_gp_r1')."
+    )
 
 
 class ExponentialMovingAverage:
@@ -190,11 +230,12 @@ class GANTrainer:
         self.lr_d = lr_d
 
         # Loss
-        loss_mode = config.get("training", {}).get("loss_mode", "wgan_gp")
-        penalty_weight = float(config.get("training", {}).get("penalty_weight", 10.0))
-        r1_gamma = float(config.get("training", {}).get("r1_gamma", 10.0))
-        lazy_r1 = bool(config.get("training", {}).get("lazy_r1", False))
-        lazy_interval = int(config.get("training", {}).get("lazy_interval", 16))
+        loss_mode = resolve_loss_mode(t_cfg)
+        penalty_weight = float(t_cfg.get("penalty_weight", 10.0))
+        raw_r1_gamma = t_cfg.get("r1_gamma")
+        r1_gamma = float(raw_r1_gamma) if raw_r1_gamma is not None else None
+        lazy_r1 = bool(t_cfg.get("lazy_r1", False))
+        lazy_interval = int(t_cfg.get("lazy_interval", 16))
         self.loss_fn = GANLoss(
             mode=loss_mode,
             penalty_weight=penalty_weight,
@@ -202,6 +243,9 @@ class GANTrainer:
             lazy_r1=lazy_r1,
             lazy_interval=lazy_interval,
         )
+        self.loss_mode = self.loss_fn.mode
+        self.config.setdefault("training", {})["loss_mode"] = self.loss_mode
+        self.config["training"]["r1_gamma"] = self.loss_fn.r1_gamma
         self.critic_step = 0
 
         # ADA Controller (if configured)
@@ -237,7 +281,7 @@ class GANTrainer:
             pass
 
         # Save config snapshot with git commit
-        config_snapshot = copy.deepcopy(config)
+        config_snapshot = copy.deepcopy(self.config)
         config_snapshot["git_commit"] = get_git_commit_hash()
         config_snapshot["device"] = str(self.device)
         if torch.cuda.is_available():
@@ -457,6 +501,12 @@ class GANTrainer:
         """Main training loop driven by total generator steps."""
         self.start_time = time.time()
         print(f"Starting training on {self.device} for {total_steps} steps...")
+        print(
+            f"Effective training config: loss_mode={self.loss_fn.mode}, "
+            f"lazy_r1={self.loss_fn.lazy_r1}, lazy_interval={self.loss_fn.lazy_interval}, "
+            f"r1_gamma={self.loss_fn.r1_gamma}, penalty_weight={self.loss_fn.penalty_weight}, "
+            f"n_critic={self.n_critic}, lr_g={self.lr_g}, lr_d={self.lr_d}, amp={self.use_amp}"
+        )
         data_iter = iter(self.dataloader)
 
         pbar = tqdm(total=total_steps, initial=self.global_step, desc="Training StyleForge")

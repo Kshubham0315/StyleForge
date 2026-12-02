@@ -124,7 +124,7 @@ def main():
         "training": {
             "batch_size": args.batch_size,
             "n_critic": 1,  # 1:1 balance for Logistic + Lazy R1
-            "loss_type": "logistic",
+            "loss_mode": "logistic",
             "lazy_r1": True,
             "lazy_interval": args.lazy_interval,
             "r1_gamma": args.r1_gamma,
@@ -150,6 +150,17 @@ def main():
         trainer.load_checkpoint(args.source_ckpt)
 
     print(f"Starting training continuation from Step {trainer.global_step} to {args.target_steps}...")
+    eff_gamma = (
+        trainer.loss_fn.r1_gamma * trainer.loss_fn.lazy_interval
+        if trainer.loss_fn.lazy_r1
+        else trainer.loss_fn.r1_gamma
+    )
+    print(
+        f"Effective Loss Config: loss_mode={trainer.loss_fn.mode}, "
+        f"lazy_r1={trainer.loss_fn.lazy_r1}, lazy_interval={trainer.loss_fn.lazy_interval}, "
+        f"r1_gamma={trainer.loss_fn.r1_gamma}, effective_r1_gamma={eff_gamma}, "
+        f"n_critic={trainer.n_critic}, lr_g={trainer.lr_g}, lr_d={trainer.lr_d}, amp={trainer.use_amp}"
+    )
 
     # 5. Run Training
     trainer.train(

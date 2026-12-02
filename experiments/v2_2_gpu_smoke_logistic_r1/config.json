@@ -1,0 +1,31 @@
+{
+  "experiment": {
+    "name": "v2_2_gpu_smoke_logistic_r1",
+    "exp_dir": "C:\\Users\\Shubham Kumar\\Desktop\\StyleForge\\experiments\\v2_2_gpu_smoke_logistic_r1",
+    "seed": 42
+  },
+  "model": {
+    "img_size": 64,
+    "latent_dim": 512,
+    "style_dim": 512,
+    "base_channels": 512,
+    "max_channels": 512
+  },
+  "training": {
+    "batch_size": 16,
+    "n_critic": 1,
+    "loss_mode": "logistic",
+    "lazy_r1": true,
+    "lazy_interval": 16,
+    "r1_gamma": 10.0,
+    "lr_g": 0.0005,
+    "lr_d": 0.001,
+    "beta1": 0.0,
+    "beta2": 0.99,
+    "amp": true,
+    "max_grad_norm": 10.0
+  },
+  "git_commit": "29ca345c4ab083ff9a423b91ea2c0cd14d3863d6",
+  "device": "cuda:0",
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU"
+}
