@@ -1,0 +1,186 @@
+{
+  "A": {
+    "experiment": "A",
+    "precision": "amp_torch.float16",
+    "use_scaler": true,
+    "total_steps": 36,
+    "completed_all_steps": true,
+    "elapsed_sec": 9.682,
+    "steps_per_sec": 3.72,
+    "peak_vram_mb": 1165.0,
+    "d_updates": 0,
+    "d_skipped_amp_overflow": 36,
+    "g_updates": 3,
+    "g_skipped_amp_overflow": 33,
+    "critic_nan_inf_grad_count": 36,
+    "gen_nan_inf_grad_count": 33,
+    "all_losses_finite": true,
+    "r1_activation_steps": [
+      16,
+      32
+    ],
+    "r1_effective_gammas": [
+      160.0,
+      160.0
+    ],
+    "r1_penalties": [
+      3e-06,
+      3e-06
+    ],
+    "final_g_loss": 0.693381,
+    "final_critic_loss": 1.385531,
+    "final_gen_grad_norm": 0.0,
+    "final_critic_grad_norm": NaN,
+    "scaler_initial_scale": 65536.0,
+    "scaler_final_scale": 1.1102230246251565e-16,
+    "key_steps": [
+      {
+        "step": 1,
+        "critic_step": 1,
+        "g_loss": 0.6933801174163818,
+        "critic_loss": 1.3857009410858154,
+        "r1_penalty": 0.0,
+        "effective_r1_gamma": 0.0,
+        "gen_grad_norm": NaN,
+        "critic_grad_norm": NaN,
+        "scaler_scale_after_g": 16384.0,
+        "d_overflow": true,
+        "g_overflow": true
+      },
+      {
+        "step": 16,
+        "critic_step": 16,
+        "g_loss": 0.6928974390029907,
+        "critic_loss": 1.385917376169573,
+        "r1_penalty": 3.2888740406633588e-06,
+        "effective_r1_gamma": 160.0,
+        "gen_grad_norm": NaN,
+        "critic_grad_norm": NaN,
+        "scaler_scale_after_g": 1.52587890625e-05,
+        "d_overflow": true,
+        "g_overflow": true
+      },
+      {
+        "step": 32,
+        "critic_step": 32,
+        "g_loss": 0.6929330825805664,
+        "critic_loss": 1.3856463275449187,
+        "r1_penalty": 3.322173824926722e-06,
+        "effective_r1_gamma": 160.0,
+        "gen_grad_norm": NaN,
+        "critic_grad_norm": NaN,
+        "scaler_scale_after_g": 7.105427357601002e-15,
+        "d_overflow": true,
+        "g_overflow": true
+      },
+      {
+        "step": 36,
+        "critic_step": 36,
+        "g_loss": 0.6933808326721191,
+        "critic_loss": 1.3855314254760742,
+        "r1_penalty": 0.0,
+        "effective_r1_gamma": 0.0,
+        "gen_grad_norm": 0.0,
+        "critic_grad_norm": NaN,
+        "scaler_scale_after_g": 1.1102230246251565e-16,
+        "d_overflow": true,
+        "g_overflow": false
+      }
+    ]
+  },
+  "gpu_environment": {
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "pytorch_version": "2.5.1+cu121",
+    "cuda_version": "12.1",
+    "total_vram_mb": 6140.5
+  },
+  "B": {
+    "experiment": "B",
+    "precision": "amp_torch.float16",
+    "use_scaler": true,
+    "total_steps": 36,
+    "completed_all_steps": true,
+    "elapsed_sec": 11.165,
+    "steps_per_sec": 3.22,
+    "peak_vram_mb": 1267.08,
+    "d_updates": 32,
+    "d_skipped_amp_overflow": 4,
+    "g_updates": 30,
+    "g_skipped_amp_overflow": 6,
+    "critic_nan_inf_grad_count": 4,
+    "gen_nan_inf_grad_count": 6,
+    "all_losses_finite": true,
+    "r1_activation_steps": [
+      16,
+      32
+    ],
+    "r1_effective_gammas": [
+      160.0,
+      160.0
+    ],
+    "r1_penalties": [
+      9.276167,
+      0.237661
+    ],
+    "final_g_loss": 2.591187,
+    "final_critic_loss": 19.825684,
+    "final_gen_grad_norm": 1.118336796760559,
+    "final_critic_grad_norm": 427.5469665527344,
+    "scaler_initial_scale": 65536.0,
+    "scaler_final_scale": 64.0,
+    "key_steps": [
+      {
+        "step": 1,
+        "critic_step": 1,
+        "g_loss": 0.8308144807815552,
+        "critic_loss": 1.385701060295105,
+        "r1_penalty": 0.0,
+        "effective_r1_gamma": 0.0,
+        "gen_grad_norm": 0.1570148766040802,
+        "critic_grad_norm": 0.26524844765663147,
+        "scaler_scale_after_g": 65536.0,
+        "d_overflow": false,
+        "g_overflow": false
+      },
+      {
+        "step": 16,
+        "critic_step": 16,
+        "g_loss": 0.0973663255572319,
+        "critic_loss": 26.3997859954834,
+        "r1_penalty": 9.276166915893555,
+        "effective_r1_gamma": 160.0,
+        "gen_grad_norm": 0.33922278881073,
+        "critic_grad_norm": 453.10302734375,
+        "scaler_scale_after_g": 64.0,
+        "d_overflow": false,
+        "g_overflow": false
+      },
+      {
+        "step": 32,
+        "critic_step": 32,
+        "g_loss": 0.573059618473053,
+        "critic_loss": 2.919599950313568,
+        "r1_penalty": 0.23766058683395386,
+        "effective_r1_gamma": 160.0,
+        "gen_grad_norm": 1.5910838842391968,
+        "critic_grad_norm": 38.69749450683594,
+        "scaler_scale_after_g": 64.0,
+        "d_overflow": false,
+        "g_overflow": false
+      },
+      {
+        "step": 36,
+        "critic_step": 36,
+        "g_loss": 2.5911872386932373,
+        "critic_loss": 19.82568359375,
+        "r1_penalty": 0.0,
+        "effective_r1_gamma": 0.0,
+        "gen_grad_norm": 1.118336796760559,
+        "critic_grad_norm": 427.5469665527344,
+        "scaler_scale_after_g": 64.0,
+        "d_overflow": false,
+        "g_overflow": false
+      }
+    ]
+  }
+}

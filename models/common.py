@@ -137,10 +137,15 @@ class AdaIN(nn.Module):
         self.style_mod = EqualizedLinear(style_dim, num_features * 2, gain=1.0)
 
     def forward(self, x: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
-        # Standard instance normalization across spatial dims (H, W)
-        mean = x.mean(dim=[2, 3], keepdim=True)
-        var = x.var(dim=[2, 3], keepdim=True, unbiased=False)
-        normalized = (x - mean) / torch.sqrt(var + self.eps)
+        orig_dtype = x.dtype
+        # Compute normalization statistics in explicit FP32 to prevent FP16 underflow/overflow
+        with torch.amp.autocast(x.device.type, enabled=False):
+            x_fp32 = x.float()
+            mean = x_fp32.mean(dim=[2, 3], keepdim=True)
+            var = x_fp32.var(dim=[2, 3], keepdim=True, unbiased=False)
+            normalized = (x_fp32 - mean) / torch.sqrt(var + self.eps)
+
+        normalized = normalized.to(dtype=orig_dtype)
 
         # Style modulation: chunk into scale and bias
         style = self.style_mod(w)
@@ -171,25 +176,29 @@ class MinibatchStdDev(nn.Module):
         if N % G != 0:
             G = 1  # Fallback to single group across whole batch
 
-        if G > 1:
-            # Group into (num_groups, group_size, C, H, W)
-            num_groups = N // G
-            y = x.view(num_groups, G, C, H, W)
-            # Variance across group members (dim 1)
-            y = torch.var(y, dim=1, unbiased=False)
-            y = torch.sqrt(y + self.eps)
-            # Mean across channels and spatial locations -> (num_groups, 1, 1, 1)
-            y = y.mean(dim=[1, 2, 3], keepdim=True)
-            # Expand along group members to match batch size N -> (num_groups, G, 1, H, W)
-            y = y.view(num_groups, 1, 1, 1, 1).expand(-1, G, -1, H, W)
-            # Reshape back to (N, 1, H, W)
-            y = y.contiguous().view(N, 1, H, W)
-        else:
-            y = torch.var(x, dim=0, unbiased=False)
-            y = torch.sqrt(y + self.eps)
-            y = y.mean().view(1, 1, 1, 1).expand(N, 1, H, W)
+        orig_dtype = x.dtype
+        # Compute variance, epsilon addition, and sqrt in explicit FP32 to avoid FP16 eps underflow
+        with torch.amp.autocast(x.device.type, enabled=False):
+            x_fp32 = x.float()
+            if G > 1:
+                # Group into (num_groups, group_size, C, H, W)
+                num_groups = N // G
+                y = x_fp32.view(num_groups, G, C, H, W)
+                # Variance across group members (dim 1)
+                y = torch.var(y, dim=1, unbiased=False)
+                y = torch.sqrt(y + self.eps)
+                # Mean across channels and spatial locations -> (num_groups, 1, 1, 1)
+                y = y.mean(dim=[1, 2, 3], keepdim=True)
+                # Expand along group members to match batch size N -> (num_groups, G, 1, H, W)
+                y = y.view(num_groups, 1, 1, 1, 1).expand(-1, G, -1, H, W)
+                # Reshape back to (N, 1, H, W)
+                y = y.contiguous().view(N, 1, H, W)
+            else:
+                y = torch.var(x_fp32, dim=0, unbiased=False)
+                y = torch.sqrt(y + self.eps)
+                y = y.mean().view(1, 1, 1, 1).expand(N, 1, H, W)
 
-        return torch.cat([x, y], dim=1)
+        return torch.cat([x, y.to(dtype=orig_dtype)], dim=1)
 
 
 class SelfAttention2d(nn.Module):
